@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Studio Pro | AI-Enhanced Image Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --background: #0a0a0b;
+            --foreground: #f0f0f2;
+            --primary: #6366f1;
+            --primary-glow: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --surface: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-blur: 16px;
+            --error: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1a1a2e, #0a101f, #000);
+            color: var(--foreground);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            gap: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.5rem;
+            background: linear-gradient(to right, #fff, var(--primary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .version-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            color: #64748b;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        input,
+        select {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        select option {
+            background: #0f172a;
+            color: #fff;
+        }
+
+        .api-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .profile-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 24px;
+            padding: 3rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.01);
+            margin-bottom: 2rem;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(9, 10, 30, 0.4);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.2);
+            transform: scale(1.02);
+        }
+
+        .btn-main {
+            background: linear-gradient(135deg, var(--primary), var(--primary-glow));
+            color: white;
+            border: none;
+            padding: 1.25rem;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn-main:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid var(--border);
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #fff;
+        }
+
+        .btn-danger {
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.2);
+        }
+
+        .btn-update {
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.2);
+        }
+
+        .progress-box {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .p-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .p-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.3s;
+        }
+
+        .log-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            font-family: monospace;
+            font-size: 0.75rem;
+            margin-top: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            color: #94a3b8;
+            border: 1px solid var(--border);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .res-item {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            background: #000;
+            position: relative;
+        }
+
+        .res-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .res-tag {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary);
+            color: white;
+            padding: 2px 5px;
+            font-size: 0.6rem;
+        }
+
+        .output-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .ai-badge {
+            background: var(--accent);
+            color: #000;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.6rem;
+            margin-left: 5px;
+        }
+
+        #quota-warning {
+            display: none;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid var(--warning);
+            padding: 10px;
+            border-radius: 12px;
+            margin-top: 10px;
+            font-size: 0.75rem;
+            color: var(--warning);
+            border-left: 4px solid var(--warning);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Local Studio Pro</h1>
+            <p style="color: #94a3b8">AI-Guided Crop Engine v4.7 | Zero-Cut Engine + Watermark Remover</p>
+        </div>
+
+        <div class="glass-card">
+            <div class="version-badge">v4.7 Zero-Cut + WM Remover</div>
+
+            <div class="profile-bar" style="justify-content: space-between;">
+                <div class="item" style="flex: 1;">
+                    <label>Profili Salvati</label>
+                    <div style="display: flex; gap: 8px;">
+                        <select id="profile-select" style="flex: 1; padding: 0.6rem;">
+                            <option value="">-- Seleziona Profilo --</option>
+                        </select>
+                        <button id="update-profile-btn" class="btn-secondary btn-update"
+                            title="Sorascrive il profilo corrente">🔄 Aggiorna</button>
+                        <button id="save-profile-btn" class="btn-secondary">💾 Nuovo</button>
+                        <button id="delete-profile-btn" class="btn-secondary btn-danger">🗑️ Elimina</button>
+                    </div>
+                </div>
+                <div class="item" style="padding-left: 1rem; border-left: 1px solid var(--border);">
+                    <label>Backup Impostazioni</label>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="export-btn" class="btn-secondary">📤 Esporta</button>
+                        <label class="btn-secondary" style="margin: 0; cursor: pointer;">
+                            📥 Importa
+                            <input type="file" id="import-file" accept=".json" style="display: none;">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px;">
+                    <div class="item">
+                        <label>Gemini API Key <span class="ai-badge">BRAIN-AUTOFIX</span></label>
+                        <input type="password" id="api-key" placeholder="Incolla la tua chiave Gemini">
+                    </div>
+                    <div class="item">
+                        <label>Modello AI Image Aware</label>
+                        <select id="model-select">
+                            <option value="gemini-3.1-flash-image-preview">Nano Banana 2 (3.1 Flash Preview)</option>
+                            <option value="gemini-2.0-flash">Gemini 2.0 Flash (Consigliato)</option>
+                            <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro Preview</option>
+                            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem; display: flex; align-items: start; gap: 15px;">
+                    <div class="item" style="flex: 1;">
+                        <label>Batch Delay (Sec)</label>
+                        <input type="number" id="batch-delay" value="4" min="0" max="60" style="padding: 0.4rem;">
+                    </div>
+                    <div style="flex: 2;">
+                        <p style="font-size: 0.65rem; color: #94a3b8;">⚠️ Versione 4.3 corregge il supporto ai box
+                            v2.0/3.1. Nano Banana (2.5) rimosso per instabilità API in v1beta.</p>
+                        <div id="quota-warning"><strong>Attenzione:</strong> Limite API raggiunto. Recupero automatico
+                            attivo...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="output-selector">
+                <div class="item">
+                    <label>Percorso di Salvataggio</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <span id="folder-path-display" style="font-size: 0.85rem; color: #94a3b8;">Default:
+                            "Download"</span>
+                        <button id="select-folder-btn" class="btn-secondary">📂 Scegli Cartella</button>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1.5rem; align-items: center;">
+                    <label style="cursor: pointer; display: flex; align-items: center; gap: 5px; color: var(--accent);">
+                        <input type="checkbox" id="super-resolution" checked> AI Reconstruction
+                    </label>
+                    <label style="cursor: pointer; display: flex; align-items: center; gap: 5px; color: var(--secondary);" title="Rileva e rimuove watermark AI (es. simbolo ✨ Gemini) dalle immagini generate">
+                        <input type="checkbox" id="remove-watermark"> 🧹 Rimuovi Watermark AI
+                    </label>
+                </div>
+            </div>
+
+            <div class="config-grid">
+                <div class="item">
+                    <label>Target Res (WxH)</label>
+                    <div style="display: flex; gap: 5px; align-items: center;">
+                        <input type="number" id="width" value="1080" style="width: 75px; padding: 0.5rem;">
+                        <span>×</span>
+                        <input type="number" id="height" value="1080" style="width: 75px; padding: 0.5rem;">
+                    </div>
+                </div>
+                <div class="item">
+                    <label>Formato</label>
+                    <select id="format" style="padding: 0.5rem;">
+                        <option value="image/webp">WebP</option>
+                        <option value="image/jpeg">JPEG</option>
+                        <option value="image/png">PNG</option>
+                    </select>
+                </div>
+                <div class="item">
+                    <label>Peso Max (KB)</label>
+                    <input type="number" id="max-kb" value="200" style="width: 80px; padding: 0.5rem;">
+                </div>
+                <div class="item">
+                    <label>Upscale Detail (AI)</label>
+                    <input type="range" id="detail" min="0" max="1" step="0.1" value="0.5">
+                </div>
+                <div class="item">
+                    <label>Stile Ritaglio</label>
+                    <select id="gravity" style="padding: 0.5rem;"
+                        title="Usa AI, oppure forza il taglio in un punto esatto">
+                        <option value="smart">🤖 AI Autofocus</option>
+                        <option value="top">⬆️ Alto / Top (No AI)</option>
+                        <option value="center">🎯 Centro Esatto</option>
+                    </select>
+                </div>
+                <div class="item">
+                    <label>Nome File (Pre/Suf)</label>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" id="prefix" placeholder="pre" style="width: 60px; padding: 0.5rem;">
+                        <input type="text" id="suffix" placeholder="suf" style="width: 60px; padding: 0.5rem;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-area" id="dropzone">
+                <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">�</span>
+                <h3 id="status-text">Trascina qui File o Cartelle<br><span
+                        style="font-size: 0.8rem; color: #64748b; font-weight: normal;">Oppure clicca per
+                        selezionare</span></h3>
+                <input type="file" id="file-input" multiple accept="image/*" style="display: none;">
+            </div>
+
+            <button id="process-btn" class="btn-main" disabled>AVVIA Batch AI Resiliente</button>
+
+            <div class="progress-box" id="progress-box">
+                <div class="p-bar">
+                    <div class="p-fill" id="p-fill"></div>
+                </div>
+                <p id="p-text" style="text-align: center; font-size: 0.8rem; color: #94a3b8;">Pronto...</p>
+                <div class="log-area" id="log-area"></div>
+            </div>
+
+            <div class="results" id="results-grid"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+        const dbPromise = new Promise((resolve, reject) => {
+            const request = indexedDB.open("StudioDB", 2);
+            request.onupgradeneeded = () => {
+                if (!request.result.objectStoreNames.contains("handles")) {
+                    request.result.createObjectStore("handles");
+                }
+            };
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+
+        async function saveHandle(name, handle) {
+            const db = await dbPromise;
+            const tx = db.transaction("handles", "readwrite");
+            tx.objectStore("handles").put(handle, name);
+        }
+
+        async function getHandle(name) {
+            const db = await dbPromise;
+            return new Promise(r => {
+                const req = db.transaction("handles").objectStore("handles").get(name);
+                req.onsuccess = () => r(req.result);
+            });
+        }
+
+        const ui = {
+            width: document.getElementById('width'),
+            height: document.getElementById('height'),
+            format: document.getElementById('format'),
+            maxKb: document.getElementById('max-kb'),
+            prefix: document.getElementById('prefix'),
+            suffix: document.getElementById('suffix'),
+            detail: document.getElementById('detail'),
+            gravity: document.getElementById('gravity'),
+            superRes: document.getElementById('super-resolution'),
+            removeWatermark: document.getElementById('remove-watermark'),
+            apiKey: document.getElementById('api-key'),
+            modelSelect: document.getElementById('model-select'),
+            profileSelect: document.getElementById('profile-select'),
+            batchDelay: document.getElementById('batch-delay'),
+            quotaWarning: document.getElementById('quota-warning'),
+            saveProfileBtn: document.getElementById('save-profile-btn'),
+            updateProfileBtn: document.getElementById('update-profile-btn'),
+            deleteProfileBtn: document.getElementById('delete-profile-btn'),
+            exportBtn: document.getElementById('export-btn'),
+            importFile: document.getElementById('import-file'),
+            selectFolderBtn: document.getElementById('select-folder-btn'),
+            folderPathDisplay: document.getElementById('folder-path-display'),
+            dropzone: document.getElementById('dropzone'),
+            fileInput: document.getElementById('file-input'),
+            processBtn: document.getElementById('process-btn'),
+            resultsGrid: document.getElementById('results-grid'),
+            pBox: document.getElementById('progress-box'),
+            pFill: document.getElementById('p-fill'),
+            pText: document.getElementById('p-text'),
+            logArea: document.getElementById('log-area')
+        };
+
+        let dirHandle = null;
+        let files = [];
+        let profiles = JSON.parse(localStorage.getItem('studio_profiles') || '{}');
+
+        ui.apiKey.value = localStorage.getItem('gemini_key') || '';
+        ui.apiKey.onchange = (e) => localStorage.setItem('gemini_key', e.target.value);
+        updateProfileDropdown();
+
+        const log = (msg, type = '') => {
+            const time = new Date().toLocaleTimeString();
+            ui.logArea.innerHTML += `<div style="color:${type === 'err' ? 'var(--error)' : type === 'val' ? 'var(--success)' : type === 'wait' ? 'var(--accent)' : 'inherit'}">[${time}] ${msg}</div>`;
+            ui.logArea.scrollTop = ui.logArea.scrollHeight;
+        };
+
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+
+        function updateProfileDropdown() {
+            ui.profileSelect.innerHTML = '<option value="">-- Seleziona Profilo --</option>';
+            Object.keys(profiles).sort().forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name; opt.innerText = name;
+                ui.profileSelect.appendChild(opt);
+            });
+        }
+
+        const collectSettings = () => ({
+            w: ui.width.value, h: ui.height.value, fmt: ui.format.value,
+            maxKb: ui.maxKb.value, pre: ui.prefix.value, suf: ui.suffix.value,
+            detail: ui.detail.value, gravity: ui.gravity.value, sr: ui.superRes.checked, rwm: ui.removeWatermark.checked, mod: ui.modelSelect.value,
+            delay: ui.batchDelay.value, folderName: dirHandle ? dirHandle.name : null
+        });
+
+        ui.saveProfileBtn.onclick = () => {
+            const name = prompt("Nome del nuovo profilo:");
+            if (!name) return;
+            profiles[name] = collectSettings();
+            localStorage.setItem('studio_profiles', JSON.stringify(profiles));
+            if (dirHandle) saveHandle(`profile_${name}`, dirHandle);
+            updateProfileDropdown();
+            ui.profileSelect.value = name;
+            log(`Profilo '${name}' creato.`, "val");
+        };
+
+        ui.updateProfileBtn.onclick = () => {
+            const name = ui.profileSelect.value;
+            if (!name) return;
+            profiles[name] = collectSettings();
+            localStorage.setItem('studio_profiles', JSON.stringify(profiles));
+            if (dirHandle) saveHandle(`profile_${name}`, dirHandle);
+            log(`Profilo '${name}' aggiornato.`, "val");
+        };
+
+        ui.profileSelect.onchange = async (e) => {
+            const name = e.target.value;
+            const d = profiles[name];
+            if (!d) return;
+            ui.width.value = d.w; ui.height.value = d.h; ui.format.value = d.fmt;
+            ui.maxKb.value = d.maxKb; ui.prefix.value = d.pre; ui.suffix.value = d.suf;
+            ui.detail.value = d.detail || 0.5; ui.gravity.value = d.gravity || 'smart'; ui.superRes.checked = d.sr; ui.removeWatermark.checked = d.rwm || false;
+
+            // Fallback for deprecated models in saved profiles
+            let savedModel = d.mod || 'gemini-3.1-flash-image-preview';
+            let modelExists = Array.from(ui.modelSelect.options).some(opt => opt.value === savedModel);
+            ui.modelSelect.value = modelExists ? savedModel : 'gemini-2.0-flash';
+
+            ui.batchDelay.value = d.delay || 4;
+            const h = await getHandle(`profile_${name}`);
+            if (h) {
+                try {
+                    if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') {
+                        dirHandle = h; ui.folderPathDisplay.innerText = `Destinazione: ${h.name}`;
+                    } else { ui.folderPathDisplay.innerText = `⚠️ Clicca 'Scegli Cartella' per sbloccare: ${h.name}`; }
+                } catch (e) { dirHandle = null; }
+            }
+        };
+
+        ui.exportBtn.onclick = () => {
+            const data = {
+                profiles: profiles,
+                apiKey: localStorage.getItem('gemini_key') || ''
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url;
+            a.download = `local-studio-backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.click(); URL.revokeObjectURL(url);
+            log("Backup esportato con successo.", "val");
+        };
+
+        ui.importFile.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data.profiles) {
+                        profiles = { ...profiles, ...data.profiles };
+                        localStorage.setItem('studio_profiles', JSON.stringify(profiles));
+                        updateProfileDropdown();
+                    }
+                    if (data.apiKey) {
+                        localStorage.setItem('gemini_key', data.apiKey);
+                        ui.apiKey.value = data.apiKey;
+                    }
+                    log("Backup importato con successo!", "val");
+                } catch (err) {
+                    log("Errore importazione backup: file non valido.", "err");
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = ''; // reset per permettere la re-importazione
+        };
+
+        ui.selectFolderBtn.onclick = async () => {
+            try {
+                dirHandle = await window.showDirectoryPicker();
+                ui.folderPathDisplay.innerText = `Destinazione: ${dirHandle.name}`;
+                const name = ui.profileSelect.value;
+                if (name) saveHandle(`profile_${name}`, dirHandle);
+            } catch (e) { log("Selezione annullata.", "err"); }
+        };
+
+        ui.dropzone.onclick = () => ui.fileInput.click();
+        ui.fileInput.onchange = (e) => {
+            files = Array.from(e.target.files);
+            document.getElementById('status-text').innerText = `${files.length} file pronti`;
+            ui.processBtn.disabled = files.length === 0;
+        };
+
+        // Drag and Drop Logic
+        ui.dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            ui.dropzone.classList.add('dragover');
+        });
+        ui.dropzone.addEventListener('dragleave', () => ui.dropzone.classList.remove('dragover'));
+
+        ui.dropzone.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            ui.dropzone.classList.remove('dragover');
+            ui.pBox.style.display = 'block';
+            ui.pText.innerText = "Scansione cartelle in corso...";
+
+            let newFiles = [];
+            const items = e.dataTransfer.items;
+
+            if (items) {
+                let promises = [];
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    if (item.kind === 'file') {
+                        const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+                        if (entry) {
+                            promises.push(traverseFileTree(entry, newFiles));
+                        } else {
+                            const f = item.getAsFile();
+                            if (f && f.type.startsWith('image/')) newFiles.push(f);
+                        }
+                    }
+                }
+                await Promise.all(promises);
+            } else {
+                for (let i = 0; i < e.dataTransfer.files.length; i++) {
+                    const f = e.dataTransfer.files[i];
+                    if (f.type.startsWith('image/')) newFiles.push(f);
+                }
+            }
+
+            if (newFiles.length > 0) {
+                files = newFiles;
+                document.getElementById('status-text').innerText = `${files.length} file pronti`;
+                ui.processBtn.disabled = false;
+            } else {
+                document.getElementById('status-text').innerText = "Nessuna immagine trovata";
+                ui.processBtn.disabled = true;
+            }
+            ui.pBox.style.display = 'none';
+        });
+
+        async function traverseFileTree(item, fileList) {
+            if (item.isFile) {
+                const file = await new Promise(resolve => item.file(resolve));
+                if (file.type && file.type.startsWith('image/')) {
+                    fileList.push(file);
+                } else if (file.name.match(/\.(jpg|jpeg|png|webp|gif)$/i)) {
+                    fileList.push(file);
+                }
+            } else if (item.isDirectory) {
+                const dirReader = item.createReader();
+                const entries = await new Promise(resolve => {
+                    let allEntries = [];
+                    const readEntries = () => {
+                        dirReader.readEntries(results => {
+                            if (!results.length) {
+                                resolve(allEntries);
+                            } else {
+                                allEntries = allEntries.concat(results);
+                                readEntries();
+                            }
+                        }, () => resolve(allEntries));
+                    };
+                    readEntries();
+                });
+                for (let entry of entries) {
+                    await traverseFileTree(entry, fileList);
+                }
+            }
+        }
+
+        ui.processBtn.onclick = async () => {
+            const cfg = {
+                w: parseInt(ui.width.value), h: parseInt(ui.height.value),
+                fmt: ui.format.value, maxKb: parseInt(ui.maxKb.value),
+                pre: ui.prefix.value.trim(), suf: ui.suffix.value.trim(),
+                detail: parseFloat(ui.detail.value), key: ui.apiKey.value.trim(),
+                sr: ui.superRes.checked, rwm: ui.removeWatermark.checked, mod: ui.modelSelect.value,
+                delay: Math.max(0, parseInt(ui.batchDelay.value) * 1000)
+            };
+
+            ui.processBtn.disabled = true;
+            ui.pBox.style.display = 'block';
+            ui.resultsGrid.innerHTML = '';
+            ui.logArea.innerHTML = '';
+
+            const genAI = cfg.key ? new GoogleGenerativeAI(cfg.key) : null;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                ui.pText.innerText = `Elaborazione: ${file.name} (${i + 1}/${files.length})`;
+
+                let aiBox = null;
+                if (genAI && cfg.gravity === 'smart') {
+                    aiBox = await getEliteBoxWithSmartRetry(genAI, file, cfg.mod);
+                }
+
+                // Watermark removal step (before crop/resize)
+                let processFile = file;
+                if (cfg.rwm && genAI) {
+                    const wmBox = await detectWatermark(genAI, file, cfg.mod);
+                    if (wmBox) {
+                        log(`🧹 Watermark trovato in ${file.name}, rimozione...`, 'wait');
+                        processFile = await removeWatermarkFromFile(file, wmBox);
+                        log(`✅ Watermark rimosso da ${file.name}`, 'val');
+                    } else {
+                        log(`ℹ️ Nessun watermark rilevato in ${file.name}`);
+                    }
+                }
+
+                const blob = await processEliteImage(processFile, cfg, aiBox);
+                const url = URL.createObjectURL(blob);
+
+                const item = document.createElement('div');
+                item.className = 'res-item';
+                item.innerHTML = `<img src="${url}"><div class="res-tag">${(blob.size / 1024).toFixed(0)}KB</div>`;
+                ui.resultsGrid.appendChild(item);
+
+                const orig = file.name.substring(0, file.name.lastIndexOf('.'));
+                const ext = cfg.fmt.split('/')[1].replace('jpeg', 'jpg');
+                const name = `${cfg.pre}${orig}${cfg.suf}.${ext}`;
+
+                if (dirHandle) {
+                    try {
+                        const fh = await dirHandle.getFileHandle(name, { create: true });
+                        const w = await fh.createWritable();
+                        await w.write(blob); await w.close();
+                        log(`Salvato & Ricostruito: ${name}`, "val");
+                    } catch (e) { triggerDownload(url, name); }
+                } else { triggerDownload(url, name); }
+
+                ui.pFill.style.width = `${((i + 1) / files.length) * 100}%`;
+                if (i < files.length - 1 && cfg.delay > 0) {
+                    await wait(cfg.delay);
+                }
+            }
+
+            ui.pText.innerText = "Batch Completato!";
+            ui.processBtn.disabled = false;
+        };
+
+        function triggerDownload(url, name) {
+            const l = document.createElement('a'); l.href = url; l.download = name; l.click();
+        }
+
+        // v4.4 Bulletproof Vision Parser: Schema-agnostic + Regex Fallback
+        function universalCoordinateExtractor(input) {
+            const raw = input.replace(/```json|```/g, '').trim();
+
+            // Ultimate Regex Fallback: Pluck the first [num, num, num, num] array found
+            const regexBox = () => {
+                const match = raw.match(/\[\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]/);
+                if (match) return [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4])];
+                return null;
+            };
+
+            try {
+                let firstOpen = raw.search(/[\{\[]/);
+                if (firstOpen === -1) return regexBox();
+
+                let stack = [];
+                let inString = false;
+                let escape = false;
+                let targetJson = "";
+
+                for (let i = firstOpen; i < raw.length; i++) {
+                    let char = raw[i];
+                    if (escape) { escape = false; continue; }
+                    if (char === '\\') { escape = true; continue; }
+                    if (char === '"') { inString = !inString; continue; }
+
+                    if (!inString) {
+                        if (char === '{' || char === '[') { stack.push(char); }
+                        else if (char === '}') {
+                            if (stack[stack.length - 1] === '{') stack.pop();
+                        } else if (char === ']') {
+                            if (stack[stack.length - 1] === '[') stack.pop();
+                        }
+
+                        if (stack.length === 0) {
+                            targetJson = raw.substring(firstOpen, i + 1);
+                            break;
+                        }
+                    }
+                }
+
+                if (!targetJson) targetJson = raw;
+
+                let data;
+                try {
+                    data = JSON.parse(targetJson);
+                } catch (e) {
+                    return regexBox(); // Fallback on malformed JSON (trailing commas, etc.)
+                }
+
+                function findBox(obj) {
+                    if (!obj || typeof obj !== 'object') return null;
+                    if (Array.isArray(obj)) {
+                        if (obj.length >= 4 && !isNaN(obj[0])) return obj.map(Number);
+                        for (let item of obj) {
+                            const found = findBox(item);
+                            if (found) return found;
+                        }
+                    } else {
+                        const keys = ['box', 'box_2d', 'bounding_box', 'coordinates'];
+                        for (let k of keys) {
+                            if (obj[k]) {
+                                if (Array.isArray(obj[k])) return obj[k].map(Number);
+                                if (typeof obj[k] === 'object') {
+                                    const res = findBox(obj[k]);
+                                    if (res) return res;
+                                }
+                            }
+                        }
+                        if ('ymin' in obj && 'ymax' in obj) {
+                            return [Number(obj.ymin), Number(obj.xmin || 0), Number(obj.ymax), Number(obj.xmax || 1000)];
+                        }
+                        for (let key in obj) {
+                            const found = findBox(obj[key]);
+                            if (found) return found;
+                        }
+                    }
+                    return null;
+                }
+
+                const finalBox = findBox(data);
+                return finalBox || regexBox();
+            } catch (e) {
+                return regexBox();
+            }
+        }
+
+        async function getEliteBoxWithSmartRetry(genAI, file, modelName, retryCount = 0) {
+            const MAX_RETRIES = 5;
+            try {
+                const model = genAI.getGenerativeModel({ model: modelName });
+                const optimizedImage = await prepareVisionImage(file);
+                // Enhanced prompt to force prioritization of text headers
+                const prompt = `Identify ONE tight bounding box [ymin, xmin, ymax, xmax] (0-1000) framing ALL MAIN SUBJECTS AND ALL VISIBLE TEXT (logos, headers, descriptions). It is CRITICAL to include text. Return purely JSON structure.`;
+                const result = await model.generateContent([{
+                    inlineData: { data: optimizedImage.split(',')[1], mimeType: "image/jpeg" }
+                }, prompt]);
+
+                ui.quotaWarning.style.display = 'none';
+                const text = result.response.text();
+
+                const box = universalCoordinateExtractor(text);
+                if (box && Array.isArray(box) && box.length >= 4) {
+                    // Coordinate Normalization (support [y,x,y,x] or {ymin...})
+                    return box.slice(0, 4);
+                } else {
+                    throw new Error(`AI Architecture Mismatch (v4.3). Raw: ${text.substring(0, 40)}...`);
+                }
+            } catch (e) {
+                const msg = e.message;
+                if ((msg.includes("429") || msg.toLowerCase().includes("quota")) && retryCount < MAX_RETRIES) {
+                    ui.quotaWarning.style.display = 'block';
+                    let waitSec = 60;
+                    const match = msg.match(/retry in ([\d.]+)s/);
+                    if (match) waitSec = Math.ceil(parseFloat(match[1])) + 2;
+                    else waitSec = Math.pow(2, retryCount) * 20;
+
+                    log(`⚠️ Quota raggiunta. Recupero in ${waitSec}s...`, "err");
+                    for (let s = waitSec; s > 0; s--) {
+                        ui.pText.innerText = `Pausa Quota: ${s}s rimanenti...`;
+                        await wait(1000);
+                    }
+                    return getEliteBoxWithSmartRetry(genAI, file, modelName, retryCount + 1);
+                }
+                log(`AI Errore: ${msg}`, "err");
+                return null;
+            }
+        }
+
+        async function prepareVisionImage(file) {
+            const img = await loadImage(file);
+            const canvas = document.createElement('canvas');
+            const max = 320;
+            let w = img.width, h = img.height;
+            if (w > h) { if (w > max) { h *= max / w; w = max; } }
+            else { if (h > max) { w *= max / h; h = max; } }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            return canvas.toDataURL('image/jpeg', 0.6);
+        }
+
+        async function processEliteImage(file, cfg, aiBox) {
+            const img = await loadImage(file);
+            const targetAspect = cfg.w / cfg.h;
+            let sx, sy, sw, sh;
+
+            // Limit crop to maintain source dimensions efficiently
+            if (img.width / img.height > targetAspect) {
+                sh = img.height;
+                sw = sh * targetAspect;
+            } else {
+                sw = img.width;
+                sh = sw / targetAspect;
+            }
+
+            if (aiBox) {
+                const [ymin, xmin, ymax, xmax] = aiBox;
+                const bYmin = (ymin / 1000) * img.height;
+                const bYmax = (ymax / 1000) * img.height;
+                const bXmin = (xmin / 1000) * img.width;
+                const bXmax = (xmax / 1000) * img.width;
+
+                let targetSx = ((xmin + xmax) / 2000 * img.width) - sw / 2;
+                let targetSy = ((ymin + ymax) / 2000 * img.height) - sh / 2;
+
+                // Advanced Framing: Ensure the crop window completely contains the AI bounding box if possible
+                if (sw >= (bXmax - bXmin)) {
+                    if (targetSx > bXmin) targetSx = bXmin;
+                    else if (targetSx + sw < bXmax) targetSx = bXmax - sw;
+                }
+
+                if (sh >= (bYmax - bYmin)) {
+                    if (targetSy > bYmin) targetSy = bYmin; // Push up to encompass top text
+                    else if (targetSy + sh < bYmax) targetSy = bYmax - sh; // Push down
+                } else {
+                    // Crop height is too short for the bbox! Subject/Text will be cut.
+                    // Apply Rule of Thirds bias towards the top to save headers/faces.
+                    targetSy = bYmin + (bYmax - bYmin) * 0.33 - sh / 2;
+                }
+
+                sx = Math.max(0, Math.min(img.width - sw, targetSx));
+                sy = Math.max(0, Math.min(img.height - sh, targetSy));
+            } else {
+                sx = (img.width - sw) / 2;
+                sy = (img.height - sh) / 2;
+
+                // Manual Gravity Overrides
+                if (cfg.gravity === 'top') {
+                    sy = 0;
+                }
+            }
+            let drawCanvas = document.createElement('canvas');
+            drawCanvas.width = sw; drawCanvas.height = sh;
+            drawCanvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+            if (sw < cfg.w || sh < cfg.h) {
+                while (drawCanvas.width < cfg.w || drawCanvas.height < cfg.h) {
+                    let nW = Math.min(cfg.w, drawCanvas.width * 1.5);
+                    let nH = Math.min(cfg.h, drawCanvas.height * 1.5);
+                    let nC = document.createElement('canvas'); nC.width = nW; nC.height = nH;
+                    let ctx = nC.getContext('2d');
+                    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(drawCanvas, 0, 0, drawCanvas.width, drawCanvas.height, 0, 0, nW, nH);
+                    if (cfg.sr) applyUpscaleRestoration(ctx, nW, nH, cfg.detail * 0.4);
+                    drawCanvas = nC;
+                }
+            } else {
+                let nC = document.createElement('canvas'); nC.width = cfg.w; nC.height = cfg.h;
+                nC.getContext('2d').drawImage(drawCanvas, 0, 0, drawCanvas.width, drawCanvas.height, 0, 0, cfg.w, cfg.h);
+                drawCanvas = nC;
+            }
+            if (cfg.detail > 0) applyUpscaleRestoration(drawCanvas.getContext('2d'), cfg.w, cfg.h, cfg.detail);
+            let q = 0.95;
+            let b = await toBlob(drawCanvas, cfg.fmt, q);
+            while (b.size / 1024 > cfg.maxKb && q > 0.1) { q -= 0.05; b = await toBlob(drawCanvas, cfg.fmt, q); }
+            return b;
+        }
+
+        const loadImage = f => new Promise(r => { let i = new Image(); i.onload = () => r(i); i.src = URL.createObjectURL(f); });
+        const toBlob = (c, f, q) => new Promise(r => c.toBlob(r, f, q));
+
+        // === WATERMARK REMOVAL ENGINE ===
+
+        async function detectWatermark(genAI, file, modelName, retryCount = 0) {
+            const MAX_RETRIES = 3;
+            try {
+                const model = genAI.getGenerativeModel({ model: modelName });
+                const optimizedImage = await prepareVisionImage(file);
+                const prompt = `This image was generated by an AI model. Look for any small watermark, logo, or symbol (such as a sparkle ✨ icon, star, or brand mark) typically placed in a corner of the image. If you find one, return its bounding box as JSON: {"box_2d": [ymin, xmin, ymax, xmax]} with coordinates normalized 0-1000. If there is NO watermark or symbol, return exactly: {"box_2d": null}. Return ONLY the JSON, no other text.`;
+                const result = await model.generateContent([{
+                    inlineData: { data: optimizedImage.split(',')[1], mimeType: "image/jpeg" }
+                }, prompt]);
+
+                ui.quotaWarning.style.display = 'none';
+                const text = result.response.text();
+
+                // Check for explicit null response (no watermark found)
+                if (text.includes('null') || text.includes('None') || text.includes('none')) {
+                    return null;
+                }
+
+                const box = universalCoordinateExtractor(text);
+                if (box && Array.isArray(box) && box.length >= 4) {
+                    // Validate box is small enough to be a watermark (< 15% of image in each dimension)
+                    const bw = Math.abs(box[3] - box[1]);
+                    const bh = Math.abs(box[2] - box[0]);
+                    if (bw < 150 && bh < 150) {
+                        return box.slice(0, 4);
+                    } else {
+                        log('⚠️ Box rilevato troppo grande per un watermark, ignorato.', 'err');
+                        return null;
+                    }
+                }
+                return null;
+            } catch (e) {
+                const msg = e.message;
+                if ((msg.includes('429') || msg.toLowerCase().includes('quota')) && retryCount < MAX_RETRIES) {
+                    ui.quotaWarning.style.display = 'block';
+                    const waitSec = Math.pow(2, retryCount) * 15;
+                    log(`⚠️ Quota WM detection. Recupero in ${waitSec}s...`, 'err');
+                    for (let s = waitSec; s > 0; s--) {
+                        ui.pText.innerText = `Pausa Quota WM: ${s}s rimanenti...`;
+                        await wait(1000);
+                    }
+                    return detectWatermark(genAI, file, modelName, retryCount + 1);
+                }
+                log(`WM Detection errore: ${msg}`, 'err');
+                return null;
+            }
+        }
+
+        async function removeWatermarkFromFile(file, wmBox) {
+            const img = await loadImage(file);
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            // Convert normalized box (0-1000) to pixel coordinates
+            const [ymin, xmin, ymax, xmax] = wmBox;
+            const px = {
+                x: Math.floor((xmin / 1000) * img.width),
+                y: Math.floor((ymin / 1000) * img.height),
+                w: Math.ceil(((xmax - xmin) / 1000) * img.width),
+                h: Math.ceil(((ymax - ymin) / 1000) * img.height)
+            };
+
+            // Add padding around the watermark area for smoother blending
+            const pad = Math.max(8, Math.round(Math.max(px.w, px.h) * 0.3));
+            const rx = Math.max(0, px.x - pad);
+            const ry = Math.max(0, px.y - pad);
+            const rw = Math.min(img.width - rx, px.w + pad * 2);
+            const rh = Math.min(img.height - ry, px.h + pad * 2);
+
+            // Get pixel data for the region
+            const imageData = ctx.getImageData(rx, ry, rw, rh);
+            const data = imageData.data;
+
+            // Sample border pixels (outside watermark, inside padded region)
+            const borderPixels = [];
+            for (let by = 0; by < rh; by++) {
+                for (let bx = 0; bx < rw; bx++) {
+                    const absX = rx + bx;
+                    const absY = ry + by;
+                    // Is this pixel outside the watermark box?
+                    if (absX < px.x || absX >= px.x + px.w || absY < px.y || absY >= px.y + px.h) {
+                        const idx = (by * rw + bx) * 4;
+                        borderPixels.push({ x: bx, y: by, r: data[idx], g: data[idx + 1], b: data[idx + 2] });
+                    }
+                }
+            }
+
+            // Inpaint: for each pixel inside the watermark, compute weighted average of nearby border pixels
+            for (let wy = 0; wy < rh; wy++) {
+                for (let wx = 0; wx < rw; wx++) {
+                    const absX = rx + wx;
+                    const absY = ry + wy;
+                    // Only inpaint pixels inside the watermark box
+                    if (absX >= px.x && absX < px.x + px.w && absY >= px.y && absY < px.y + px.h) {
+                        let totalW = 0, rSum = 0, gSum = 0, bSum = 0;
+                        for (const bp of borderPixels) {
+                            const dist = Math.sqrt((wx - bp.x) ** 2 + (wy - bp.y) ** 2);
+                            if (dist < 1) continue;
+                            const w = 1 / (dist * dist); // Inverse distance squared weighting
+                            totalW += w;
+                            rSum += bp.r * w;
+                            gSum += bp.g * w;
+                            bSum += bp.b * w;
+                        }
+                        const idx = (wy * rw + wx) * 4;
+                        if (totalW > 0) {
+                            data[idx] = Math.round(rSum / totalW);
+                            data[idx + 1] = Math.round(gSum / totalW);
+                            data[idx + 2] = Math.round(bSum / totalW);
+                        }
+                    }
+                }
+            }
+
+            ctx.putImageData(imageData, rx, ry);
+
+            // Convert canvas back to a File-like Blob
+            const blob = await toBlob(canvas, file.type || 'image/png', 1.0);
+            return new File([blob], file.name, { type: blob.type });
+        }
+
+        function applyUpscaleRestoration(ctx, w, h, intensity) {
+            // Weights must sum exactly to 1.0 to preserve brightness and colors.
+            const weights = [0, -0.2, 0, -0.2, 1.8, -0.2, 0, -0.2, 0];
+            const idata = ctx.getImageData(0, 0, w, h);
+            const dst = ctx.createImageData(w, h);
+            const [s, d] = [idata.data, dst.data];
+            for (let i = 0; i < s.length; i += 4) {
+                for (let c = 0; c < 3; c++) {
+                    const idx = i + c;
+                    const res = s[idx] * weights[4] + (s[idx - w * 4] || s[idx]) * weights[1] + (s[idx + w * 4] || s[idx]) * weights[7] + (s[idx - 4] || s[idx]) * weights[3] + (s[idx + 4] || s[idx]) * weights[5];
+                    d[idx] = Math.min(255, Math.max(0, s[idx] + (res - s[idx]) * intensity));
+                }
+                d[i + 3] = s[i + 3];
+            }
+            ctx.putImageData(dst, 0, 0);
+        }
+    </script>
+</body>
+
+</html>

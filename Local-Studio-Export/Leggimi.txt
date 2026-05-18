@@ -1,0 +1,1 @@
+﻿Ciao! Per usare Local Studio su un altro PC, ti basta avere questa cartella. Fai semplicemente doppio clic sul file local-studio.html per aprirlo nel browser. Assicurati di avere una connessione internet attiva (serve per scaricare le librerie necessarie e dialogare con le API di Gemini). Non server installare Node.js o altro!

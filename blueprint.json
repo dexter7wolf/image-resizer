@@ -1,0 +1,31 @@
+{
+  "generator": "Blueprint Compiler v2.1",
+  "exportedAt": "2026-02-27T18:13:24.610Z",
+  "ideTarget": "antigravity",
+  "project": "batch-image-resizer",
+  "domain": "custom",
+  "config": {
+    "domain": "custom",
+    "projectName": "batch-image-resizer",
+    "mission": "Develop a professional, enterprise-grade WordPress plugin using strict Object-Oriented Programming (OOP) and PSR-12 coding standards. Avoid bloated procedural code and spaghetti architecture. Implement a clean MVC or Action/Filter class architecture, use native WP_REST_API endpoints for frontend/backend communication (instead of admin-ajax.php), enforce strict sanitization/escaping on every variable, and use Nonces for robust security against CSRF attacks. Setup PHPStan for static analysis.\nthis plu",
+    "langConvo": "it",
+    "langCode": "en",
+    "stack": {
+      "framework": "Next.js 15",
+      "api": "tRPC",
+      "orm": "Drizzle + PostgreSQL",
+      "auth": "NextAuth.js",
+      "billing": "Stripe",
+      "hosting": "Vercel"
+    },
+    "customDomain": "Sviluppa una webapp che giri in locale dove io possa lavorare delle immagini che carico in batch impostando formato di uscita (jpg,png,webp), target di dimensione finale come peso max, risoluzione in pixel (dpi fissi a 72 serve solo per il web). La web app guidata da ia deve tagliare l'immagine in modo adeguato per il formato in pixel impostato in modo che le foto vengano tutte uguali come dimensioni e proporzioni. La web app al bisogno deve poter anche fare il resize  aumentandone la risoluzione in modo da non perdere la qualità per arrivare al formato e risoluzione impostata.  ",
+    "customStack": "",
+    "priorities": [
+      "security",
+      "maintainability",
+      "performance",
+      "scalability"
+    ],
+    "rigor": "balanced"
+  }
+}

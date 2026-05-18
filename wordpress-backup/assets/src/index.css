@@ -1,0 +1,44 @@
+.bir-container {
+    max-width: 800px;
+    margin: 20px auto;
+}
+
+.bir-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #ddd;
+}
+
+.bir-upload-zone {
+    padding: 2rem;
+    border: 2px dashed #ccc;
+    text-align: center;
+    border-radius: 8px;
+    background: #f9f9f9;
+}
+
+.bir-upload-zone input {
+    display: block;
+    margin: 0 auto 1rem;
+}
+
+.bir-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.bir-progress-bar {
+    width: 100%;
+    height: 12px;
+    background: #eee;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+
+.bir-progress-fill {
+    height: 100%;
+    background: #007cba;
+    transition: width 0.3s ease;
+}
